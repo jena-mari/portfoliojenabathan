@@ -5,7 +5,6 @@ import Reveal from "./Reveal"
 const contacts = [
   { label: "email", value: "jenamaribathan@gmail.com", href: "mailto:jenamaribathan@gmail.com", icon: "mail" },
   { label: "linkedin", value: "linkedin.com/in/jenabathan", href: "https://www.linkedin.com/in/jenabathan/", icon: "linkedin" },
-  { label: "phone", value: "(0427) 575 787", href: "tel:+61427575787", icon: "phone" },
 ]
 
 function useScrollEmphasis() {
@@ -44,16 +43,27 @@ function ContactIcon({ type }) {
       </svg>
     )
   }
-  return (
-    <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2.5">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M5.2 3.5 8.6 3l2 5.1-2.1 1.5a15.8 15.8 0 0 0 5.9 5.9l1.5-2.1 5.1 2-.5 3.4c-.2 1.3-1.3 2.2-2.6 2.1C9.9 20.2 3.8 14.1 3.1 6.1 3 4.8 3.9 3.7 5.2 3.5Z" />
-    </svg>
-  )
+  return null
 }
 
 export default function Contact() {
   const { ref, opacity, scale } = useScrollEmphasis()
   const reduceMotion = useReducedMotion()
+
+  const openEmailDraft = (event) => {
+    event.preventDefault()
+    const field = event.currentTarget.elements.namedItem("message")
+    const message = field.value.trim()
+    if (!message) {
+      field.setCustomValidity("Please write a message before opening your email draft.")
+      field.reportValidity()
+      return
+    }
+    field.setCustomValidity("")
+    const subject = encodeURIComponent("Hello from your portfolio!")
+    const body = encodeURIComponent(message)
+    window.location.href = `mailto:jenamaribathan@gmail.com?subject=${subject}&body=${body}`
+  }
 
   return (
     <section
@@ -104,6 +114,27 @@ export default function Contact() {
                   </motion.a>
                 ))}
               </div>
+
+              <form onSubmit={openEmailDraft} className="mt-7 rounded-2xl bg-white p-5 text-[#942224] shadow-[0_5px_0_rgba(72,35,28,0.18),0_12px_28px_rgba(72,35,28,0.08)] sm:p-7">
+                <label htmlFor="contact-message" className="block font-display text-2xl">leave me a note</label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  rows={5}
+                  required
+                  maxLength={3000}
+                  placeholder="Tell me about your idea, an opportunity, or just say hello…"
+                  aria-describedby="contact-email-help"
+                  onInput={(event) => event.currentTarget.setCustomValidity("")}
+                  className="mt-4 block min-h-36 w-full resize-y rounded-xl border border-[#942224]/25 bg-[#F7F2E8]/60 px-4 py-3 font-google text-base leading-relaxed text-ink placeholder:text-ink-soft/70 focus-visible:outline-[#942224]"
+                />
+                <p id="contact-email-help" className="mt-3 text-sm leading-relaxed text-ink-soft">
+                  Opens your email app with your message ready to send.
+                </p>
+                <button type="submit" className="mt-5 inline-flex items-center justify-center gap-3 rounded-full bg-[#942224] px-6 py-3 font-google text-base font-semibold text-paper transition-colors hover:bg-[#731b1d] focus-visible:outline-[#942224]">
+                  Open email draft <span aria-hidden="true">↗</span>
+                </button>
+              </form>
             </div>
 
             <Reveal direction="scale" delay={0.12} className="flex items-center justify-center">

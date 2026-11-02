@@ -1,7 +1,9 @@
 // Keep projects newest first; the grid displays them left to right, then down.
+// Set favourite: true to add a star to a project postcard.
 export const projects = [
   {
     title: "Courseo",
+    favourite: true,
     tag: "JavaScript · TypeScript · Python · LLMs",
     role: "lead frontend engineer + backend debugging",
     image: "/items/courseo1.png",
@@ -14,6 +16,7 @@ export const projects = [
   },
   {
     title: "Melloway",
+    favourite: true,
     tag: "JavaScript · Python · Route Optimisation",
     role: "founder & full-stack developer",
     image: "/items/melloway.png",
@@ -49,6 +52,7 @@ export const projects = [
   },
   {
     title: "Synapta",
+    favourite: true,
     tag: "React · TypeScript",
     role: "lead frontend dev & ui/ux designer",
     image: "/items/synapta.png",
@@ -58,6 +62,7 @@ export const projects = [
   },
   {
     title: "Shortlist",
+    favourite: true,
     tag: "Next.js · OpenAI",
     role: "lead frontend dev",
     image: "/items/shortlist.png",

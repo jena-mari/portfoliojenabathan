@@ -82,6 +82,7 @@ function Postcard({ project, layout, scattered }) {
   return (
     <motion.div
       ref={cardRef}
+      data-flipped={flipped}
       onClick={(e) => {
         if (isLinkTarget(e.target)) return
         if (!scattered) setFlipped((f) => !f)
@@ -115,9 +116,8 @@ function Postcard({ project, layout, scattered }) {
                 [ project photo/screenshot goes here ]
               </div>
             )}
-            <span className="absolute top-2 right-2 w-[1.875rem] h-[1.875rem] rounded-full border-[0.09375rem] border-gold-deep opacity-60 pointer-events-none" />
           </div>
-          <div className="mt-2 flex items-baseline justify-between gap-2 sm:mt-3.5 sm:gap-4">
+          <div className="project-card-caption">
             <h3 className="font-display text-base font-semibold leading-none sm:text-[1.35rem]">{project.title}</h3>
             <span className="text-right font-mono text-[0.55rem] text-ink-soft sm:text-[0.6875rem]">{project.tag}</span>
           </div>
@@ -126,7 +126,14 @@ function Postcard({ project, layout, scattered }) {
 
         <div className="pc-face pc-face-back contact-back rounded-sm p-3 text-ink shadow-postal-lg sm:p-6">
           <div className="flex h-full gap-0">
-            <div className="ruled-lines flex-[1.75] overflow-hidden pr-2 font-sans text-[0.65rem] leading-[1rem] text-ink-soft sm:pr-4 sm:text-[0.9375rem] sm:leading-[1.625rem]">
+            <div
+              className="project-card-description ruled-lines flex-[1.75] pr-2 font-sans text-ink-soft sm:pr-4"
+              tabIndex={flipped ? 0 : -1}
+              aria-label={`${project.title} project description`}
+              data-lenis-prevent
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
+            >
               {project.message}
             </div>
             <div className="flex flex-1 flex-col justify-between pl-2 sm:pl-3.5">
@@ -136,7 +143,7 @@ function Postcard({ project, layout, scattered }) {
               <div className="flex flex-col gap-1.5">
                 {project.links.map((link) => (
                   <a
-                    key={link.href}
+                    key={`${link.label}-${link.href}`}
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"

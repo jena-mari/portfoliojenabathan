@@ -6,7 +6,7 @@ import Projects from "./components/Projects"
 import Journey from "./components/Journey"
 import Contact from "./components/Contact"
 import Footer from "./components/Footer"
-import { ScrollBackground, SectionConnector } from "./components/ScrollSurface"
+import { ScrollBackground } from "./components/ScrollSurface"
 
 export default function App() {
   return (
@@ -17,13 +17,9 @@ export default function App() {
       <TrainDoors />
       <main className="site-content">
         <Hero />
-        <SectionConnector stamp />
         <TechStack />
-        <SectionConnector flip />
         <Projects />
-        <SectionConnector stamp flip />
         <Journey />
-        <SectionConnector />
         <Contact />
         <Footer />
       </main>

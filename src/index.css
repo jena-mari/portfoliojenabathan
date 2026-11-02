@@ -94,53 +94,6 @@ body {
   z-index: 1;
 }
 
-.section-connector {
-  position: relative;
-  z-index: 30;
-  height: 0;
-  color: rgba(52, 48, 42, 0.42);
-  pointer-events: none;
-  mix-blend-mode: multiply;
-}
-
-.section-connector svg {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: min(32rem, 82vw);
-  height: 6rem;
-  overflow: visible;
-  transform: translate(-50%, -50%) rotate(-2deg);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.section-connector > svg > path {
-  stroke-dasharray: 6 8;
-}
-
-.section-connector-flip svg {
-  transform: translate(-50%, -50%) scaleX(-1) rotate(-2deg);
-}
-
-.section-connector-stamp {
-  opacity: 0.68;
-}
-
-.section-connector-clip {
-  opacity: 0.62;
-}
-
-@media (max-width: 39.99rem) {
-  .section-connector svg {
-    width: 88vw;
-    height: 4.75rem;
-  }
-}
-
 ::selection {
   background: var(--color-gold);
   color: var(--color-ink);
@@ -343,26 +296,146 @@ body {
 @keyframes clouds-loop-2 { to { background-position: -62.5rem 0; } }
 @keyframes clouds-loop-3 { to { background-position: -98.6875rem 0; } }
 
+/* Stable grid anchors with loose offsets, rather than reserved trinket rows. */
+.project-scatter {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8rem 1.5rem;
+  padding: 2rem 0 5rem;
+  isolation: isolate;
+}
+.project-card {
+  z-index: 2;
+}
+.project-drag-offset {
+  transform: translate3d(var(--desk-x, 0px), var(--desk-y, 0px), 0);
+}
+.project-card-placement {
+  transform: translate(var(--scatter-x), var(--scatter-y)) rotate(var(--scatter-rot));
+  perspective: 1200px;
+}
+.project-card:hover,
+.project-card:focus-within,
+.project-card:has([data-flipped="true"]) {
+  z-index: 6;
+}
+.project-card.is-dragging {
+  cursor: grabbing;
+}
+.project-trinket-slot {
+  position: absolute;
+  grid-column: 1 / -1;
+  grid-row: var(--trinket-row-1);
+  z-index: var(--desk-layer, 1);
+  top: -7rem;
+  left: clamp(7rem, var(--scatter-left), calc(100% - 7rem));
+  width: max-content;
+  transform: translateX(-50%);
+}
+.project-trinket-slot:hover,
+.project-trinket-slot:focus-within {
+  z-index: max(45, var(--desk-layer, 1));
+}
+.project-trinket-slot .trinket-cutout {
+  max-height: 10rem;
+}
+.project-trinket-slot .trinket-bubble {
+  width: min(22rem, 60vw);
+  pointer-events: none;
+}
+.project-favourite-star {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: clamp(2.75rem, 4vw, 3.5rem);
+  transform: translate(35%, -35%) rotate(12deg);
+  filter:
+    drop-shadow(0.125rem 0 0 #fff)
+    drop-shadow(-0.125rem 0 0 #fff)
+    drop-shadow(0 0.125rem 0 #fff)
+    drop-shadow(0 -0.125rem 0 #fff)
+    drop-shadow(0 0.25rem 0.25rem rgba(58, 48, 42, 0.2));
+  pointer-events: none;
+  z-index: 2;
+}
+.project-scatter .pc-face {
+  padding: 1rem;
+}
+.project-card-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin-top: 0.75rem;
+}
+.project-card-caption h3 {
+  font-size: 1.2rem;
+  line-height: 1.1;
+}
+.project-card-caption > span {
+  font-size: 0.75rem;
+  text-align: left;
+}
+.project-card-description {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  scrollbar-width: thin;
+}
+@media (min-width: 40rem) {
+  .project-scatter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 3.75rem;
+  }
+  .project-trinket-slot {
+    grid-row: var(--trinket-row-2);
+    top: var(--scatter-top);
+    left: clamp(9rem, var(--scatter-left), calc(100% - 9rem));
+  }
+  .project-trinket-slot .trinket-cutout {
+    max-height: 16rem;
+  }
+}
+@media (min-width: 60rem) {
+  .project-scatter {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .project-trinket-slot {
+    grid-row: var(--trinket-row-3);
+  }
+}
+@media (min-width: 80rem) {
+  .project-scatter {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .project-trinket-slot {
+    grid-row: var(--trinket-row-4);
+    left: var(--scatter-left);
+  }
+}
+
 .trinket-item {
   appearance: none;
   padding: 0;
   border: 0;
   background: transparent;
-  transform: translate3d(var(--trinket-x, 0px), var(--trinket-y, 0px), 0) rotate(var(--trinket-rot));
+  transform: translate3d(var(--desk-x, 0px), var(--desk-y, 0px), 0) rotate(var(--trinket-rot));
   transform-origin: center;
   transition: transform 160ms var(--ease-postal);
   touch-action: pan-y;
 }
 .trinket-item:hover,
 .trinket-item:focus-visible {
-  transform: translate3d(var(--trinket-x, 0px), calc(var(--trinket-y, 0px) - 0.375rem), 0) rotate(var(--trinket-rot)) scale(1.04);
+  transform: translate3d(var(--desk-x, 0px), calc(var(--desk-y, 0px) - 0.375rem), 0) rotate(var(--trinket-rot)) scale(1.04);
 }
 .trinket-item.is-dragging {
   transition: none;
 }
 .trinket-item.is-dragging:hover,
 .trinket-item.is-dragging:focus-visible {
-  transform: translate3d(var(--trinket-x, 0px), var(--trinket-y, 0px), 0) rotate(var(--trinket-rot));
+  transform: translate3d(var(--desk-x, 0px), var(--desk-y, 0px), 0) rotate(var(--trinket-rot));
 }
 .trinket-item.is-dragging .trinket-cutout {
   filter: drop-shadow(0 0.75rem 1rem rgba(58,48,42,0.22));
@@ -390,4 +463,335 @@ body {
   background: inherit;
   transform: translateX(-50%) rotate(45deg);
   border-radius: 0.125rem;
+}
+
+/* A shelf of keepsakes, filed in paper folders. */
+.milestone-section {
+  min-height: 0;
+  padding-block: clamp(3.5rem, 7vw, 5rem);
+  color: #25211e;
+}
+.milestone-heading {
+  margin-bottom: 1.25rem;
+}
+.milestone-eyebrow {
+  display: block;
+  margin-bottom: 0.75rem;
+  color: #805562;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.milestone-intro {
+  margin: 1rem 0 0;
+  color: #72505b;
+  font-size: 0.875rem;
+}
+.milestone-viewport {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2.5rem 0 2rem;
+  scrollbar-width: none;
+  cursor: grab;
+  touch-action: pan-x pan-y;
+  overflow-anchor: none;
+  mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+}
+.milestone-viewport:active {
+  cursor: grabbing;
+}
+.milestone-viewport::-webkit-scrollbar {
+  display: none;
+}
+.milestone-reel {
+  will-change: transform;
+  display: flex;
+  width: max-content;
+}
+.milestone-group {
+  display: flex;
+  gap: 1.5rem;
+  padding-right: 1.5rem;
+}
+.milestone-folder-button {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(22rem, 26vw, 27rem);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: inherit;
+  perspective: 1200px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.milestone-folder-button:focus-visible {
+  outline-offset: 0.75rem;
+  border-radius: 0.5rem;
+}
+.milestone-folder {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.18;
+  isolation: isolate;
+  filter: drop-shadow(0 0.25rem 0.125rem rgba(85, 57, 48, 0.16));
+}
+.milestone-folder::before {
+  content: "";
+  position: absolute;
+  inset: 8% 6% 10%;
+  border: 1px solid #e7dece;
+  border-radius: 0.5rem;
+  background: repeating-linear-gradient(to bottom, #fffdf7 0 1.5rem, #e9e1d5 1.5rem 1.55rem);
+  opacity: 0;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
+  z-index: -1;
+}
+.milestone-folder.is-opening::before {
+  opacity: 1;
+  transform: translateY(-2.25rem) rotate(-1deg);
+}
+.milestone-folder-art {
+  position: absolute;
+  top: -17.5%;
+  left: -7%;
+  width: 114%;
+  height: 135%;
+  max-width: none;
+  pointer-events: none;
+}
+.milestone-folder-tab {
+  position: absolute;
+  top: 1.5%;
+  left: 60%;
+  width: 35%;
+  display: flex;
+  min-height: 5.5%;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.25rem;
+  color: color-mix(in srgb, var(--milestone-accent) 72%, #25211e);
+  font-size: clamp(0.5rem, 0.65vw, 0.65rem);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+.milestone-folder-content {
+  position: absolute;
+  inset: 17% 6% 8%;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 0.875rem;
+}
+.milestone-folder-photo {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  border: 0.2rem solid #fffdf7;
+  border-radius: 1rem;
+  background: #e7dece;
+}
+.milestone-folder-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.milestone-folder-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  min-height: 0;
+  padding-top: 0.7rem;
+}
+.milestone-folder-title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.4vw, 1.5rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+.milestone-folder-body {
+  display: -webkit-box;
+  margin-top: 0.65rem;
+  overflow: hidden;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.milestone-folder-footnote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.65rem;
+  color: color-mix(in srgb, var(--milestone-accent) 72%, #25211e);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.milestone-hint {
+  margin-top: 0.5rem;
+  color: #72505b;
+  font-size: 0.75rem;
+}
+.milestone-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: transparent;
+  color: #25211e;
+}
+.milestone-dialog::backdrop {
+  background: transparent;
+}
+.milestone-closeup-stage {
+  display: grid;
+  min-height: 100%;
+  place-items: center;
+  padding: 2rem 1.5rem;
+  background: rgba(47, 32, 39, 0.58);
+  backdrop-filter: blur(7px);
+}
+.milestone-closeup {
+  width: min(60rem, 100%);
+  will-change: transform;
+}
+.milestone-closeup-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  color: #fffdf7;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+}
+.milestone-closeup-toolbar button {
+  flex-shrink: 0;
+  border: 1px solid #fffdf77a;
+  border-radius: 2rem;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.milestone-closeup-toolbar button:hover {
+  background: #fffdf71f;
+}
+.milestone-folder-expanded {
+  aspect-ratio: auto;
+}
+.milestone-folder-expanded .milestone-folder-tab {
+  font-size: 0.85rem;
+}
+.milestone-folder-expanded .milestone-folder-content {
+  position: relative;
+  inset: auto;
+  grid-template-columns: 0.95fr 1fr;
+  gap: 2rem;
+  padding: 5rem 2.5rem 2rem;
+}
+.milestone-folder-expanded .milestone-folder-photo {
+  height: clamp(18rem, 34vh, 25rem);
+  border-radius: 1.25rem;
+}
+.milestone-folder-expanded .milestone-folder-photo img {
+  object-fit: contain;
+}
+.milestone-folder-expanded .milestone-folder-title {
+  font-size: clamp(1.75rem, 3vw, 2.65rem);
+  line-height: 1;
+}
+.milestone-folder-expanded .milestone-folder-body {
+  display: block;
+  overflow: visible;
+  margin-top: 1.5rem;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.milestone-folder-expanded .milestone-folder-footnote {
+  padding-top: 1.5rem;
+  font-size: 0.75rem;
+}
+@media (max-width: 39.99rem) {
+  .milestone-heading {
+    margin-bottom: 1rem;
+  }
+  .milestone-viewport {
+    mask-image: none;
+  }
+  .milestone-group {
+    gap: 1.5rem;
+    padding-right: 1.5rem;
+  }
+  .milestone-folder-button {
+    width: min(78vw, 23rem);
+  }
+  .milestone-folder-content {
+    gap: 0.875rem;
+  }
+  .milestone-folder-copy {
+    padding-top: 0.5rem;
+  }
+  .milestone-folder-title {
+    font-size: clamp(1rem, 3.6vw, 1.3rem);
+  }
+  .milestone-folder-body {
+    margin-top: 0.65rem;
+    font-size: 0.8rem;
+    -webkit-line-clamp: 4;
+  }
+  .milestone-folder-footnote {
+    padding-top: 0.5rem;
+    font-size: 0.55rem;
+  }
+  .milestone-hint {
+    text-align: center;
+  }
+  .milestone-closeup-stage {
+    padding: 2rem 1.25rem;
+  }
+  .milestone-closeup-toolbar {
+    font-size: 0.6rem;
+  }
+  .milestone-folder-expanded .milestone-folder-tab {
+    font-size: 0.65rem;
+  }
+  .milestone-folder-expanded .milestone-folder-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 4.5rem 1.5rem 1.5rem;
+  }
+  .milestone-folder-expanded .milestone-folder-photo {
+    height: min(28vh, 20rem);
+    border-radius: 1.25rem;
+  }
+  .milestone-folder-expanded .milestone-folder-title {
+    font-size: 1.75rem;
+  }
+  .milestone-folder-expanded .milestone-folder-body {
+    margin-top: 1rem;
+    font-size: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .milestone-folder::before {
+    transition: none;
+  }
 }

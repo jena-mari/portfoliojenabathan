@@ -88,25 +88,3 @@ export function ScrollBackground() {
 
   return <div className="scroll-surface" aria-hidden="true" />
 }
-
-export function SectionConnector({ flip = false, stamp = false }) {
-  return (
-    <div className={`section-connector ${flip ? "section-connector-flip" : ""}`} aria-hidden="true">
-      <svg viewBox="0 0 420 96" role="presentation">
-        <path d="M8 63 C92 10 150 90 232 46 S344 19 412 59" />
-        {stamp ? (
-          <g className="section-connector-stamp">
-            <circle cx="326" cy="34" r="20" />
-            <circle cx="326" cy="34" r="14" />
-            <path d="M305 58 L348 48" />
-            <path d="M308 65 L351 55" />
-          </g>
-        ) : (
-          <g className="section-connector-clip">
-            <path d="M102 31 C89 15 67 30 76 47 L96 68 C108 81 129 65 117 52 L98 33 C92 27 82 35 88 41 L105 58" />
-          </g>
-        )}
-      </svg>
-    </div>
-  )
-}
