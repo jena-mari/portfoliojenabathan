@@ -467,8 +467,12 @@ body {
 
 /* A shelf of keepsakes, filed in paper folders. */
 .milestone-section {
-  min-height: 0;
-  padding-block: clamp(3.5rem, 7vw, 5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 110vh;
+  min-height: 110svh;
+  padding-block: clamp(4.5rem, 9vh, 7rem);
   color: #25211e;
 }
 .milestone-heading {
@@ -637,11 +641,6 @@ body {
   font-weight: 600;
   letter-spacing: 0.05em;
 }
-.milestone-hint {
-  margin-top: 0.5rem;
-  color: #72505b;
-  font-size: 0.75rem;
-}
 .milestone-dialog {
   position: fixed;
   inset: 0;
@@ -712,7 +711,8 @@ body {
   border-radius: 1.25rem;
 }
 .milestone-folder-expanded .milestone-folder-photo img {
-  object-fit: contain;
+  display: block;
+  object-fit: cover;
 }
 .milestone-folder-expanded .milestone-folder-title {
   font-size: clamp(1.75rem, 3vw, 2.65rem);
@@ -725,10 +725,106 @@ body {
   font-size: 1rem;
   line-height: 1.6;
 }
-.milestone-folder-expanded .milestone-folder-footnote {
-  padding-top: 1.5rem;
-  font-size: 0.75rem;
+.milestone-proofs {
+  display: block;
+  margin-top: auto;
+  padding-top: 1.75rem;
 }
+.milestone-proofs-label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  color: #82776a;
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.milestone-proofs-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #d6ccbb;
+}
+.milestone-proof-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.milestone-proof-link {
+  display: inline-flex;
+  min-height: 3.25rem;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--milestone-accent) 40%, #cfc4b2);
+  border-radius: 0.75rem;
+  background: #fffdf780;
+  color: color-mix(in srgb, var(--milestone-accent) 55%, #25211e);
+  box-shadow: 0 2px 0 #cfc4b255;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: transform 220ms ease, box-shadow 220ms ease, background 220ms ease;
+}
+.milestone-proof-link:first-child {
+  background: color-mix(in srgb, var(--milestone-accent) 55%, #25211e);
+  color: #fffdf7;
+  border-color: transparent;
+  box-shadow: 0 2px 0 #25211e30;
+}
+.milestone-proof-link svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+.milestone-proof-link-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.2rem;
+  overflow-wrap: anywhere;
+}
+.milestone-proof-pending {
+  opacity: 0.75;
+  font-size: 0.625rem;
+  font-weight: 400;
+}
+.milestone-proof-arrow {
+  margin-left: auto;
+  font-size: 1.1rem;
+  transition: transform 220ms ease;
+}
+.milestone-proof-link:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.milestone-proof-link[href]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 0 #25211e20, 0 6px 12px #25211e0a;
+}
+.milestone-proof-link[href]:hover .milestone-proof-arrow {
+  transform: translate(2px, -2px);
+}
+.milestone-proof-link[href]:active {
+  transform: translateY(0);
+}
+@keyframes milestone-content-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.milestone-folder-expanded .milestone-folder-photo,
+.milestone-folder-expanded .milestone-folder-title,
+.milestone-folder-expanded .milestone-folder-body,
+.milestone-folder-expanded .milestone-proofs {
+  animation: milestone-content-in 550ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.milestone-folder-expanded .milestone-folder-photo { animation-delay: 100ms; }
+.milestone-folder-expanded .milestone-folder-title { animation-delay: 160ms; }
+.milestone-folder-expanded .milestone-folder-body { animation-delay: 220ms; }
+.milestone-folder-expanded .milestone-proofs { animation-delay: 280ms; }
 @media (max-width: 39.99rem) {
   .milestone-heading {
     margin-bottom: 1rem;
@@ -761,9 +857,6 @@ body {
     padding-top: 0.5rem;
     font-size: 0.55rem;
   }
-  .milestone-hint {
-    text-align: center;
-  }
   .milestone-closeup-stage {
     padding: 2rem 1.25rem;
   }
@@ -791,7 +884,15 @@ body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .milestone-folder::before {
+  .milestone-folder::before,
+  .milestone-proof-link,
+  .milestone-proof-arrow {
     transition: none;
+  }
+  .milestone-folder-expanded .milestone-folder-photo,
+  .milestone-folder-expanded .milestone-folder-title,
+  .milestone-folder-expanded .milestone-folder-body,
+  .milestone-folder-expanded .milestone-proofs {
+    animation: none;
   }
 }

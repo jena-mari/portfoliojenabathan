@@ -1,68 +1,41 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion"
+import { motion, AnimatePresence, useAnimationControls, useReducedMotion } from "framer-motion"
 import Reveal from "./Reveal"
-import { advanceMilestoneDrift } from "../utils/milestoneMotion"
+import { advanceMilestoneDrift, getFolderOriginTransform } from "../utils/milestoneMotion"
+import { milestones } from "../data/milestones"
 
-const milestones = [
-  {
-    tag: "UOW · COMPUTER SCIENCE",
-    title: "Dean's Scholar",
-    body: "Ranked in the top 5% of the Computer Science & Software Engineering cohort at the University of Wollongong, recognised on the Dean's Merit List for sustained academic performance.",
-    photo: "/items/milestones/deanslist.png",
-    accent: "#2f6fdb",
-  },
-  {
-    tag: "FOUNDER",
-    title: "Built a community, 130+ strong",
-    body: "Founded a university Filipino organisation and grew membership from 6 to 130+ students, building it into one of the largest cultural societies on campus. Won 2026 UOW Club of the Year.",
-    photo: "/items/milestones/filo.png",
-    accent: "#c65a86",
-  },
-  {
-    tag: "STARTUP · INTERNSHIP",
-    title: "Led front-end initiatives",
-    body: "Interned at Synapta, an AI + education startup, owning front-end features end-to-end — from design and architecture through to production release.",
-    photo: "/items/milestones/frontend.jpg",
-    accent: "#4a9b6e",
-  },
-  {
-    tag: "HACKATHONS",
-    title: "Hackathon winner + competitor",
-    body: "Competed across multiple hackathons, and notably placed 3rd at the Lyra × OpenAI × January Capital × Relevance AI Hackathon 2026.",
-    photo: "/items/milestones/hackathon.png",
-    accent: "#e2734f",
-  },
-  {
-    tag: "UOW · COMPUTER SCIENCE",
-    title: "Engineering & Info Sciences Scholar",
-    body: "Awarded the Engineering and Information Sciences Scholarship for high academic achievement; currently contributing to a research program in computer vision and algorithmic systems.",
-    photo: "/items/milestones/aws.png",
-    accent: "#caa23c",
-  },
-  {
-    tag: "INDUSTRY · COMPUTER SCIENCE",
-    title: "Her Tech Future with ServiceNow",
-    body: "One of a select group of female students from New South Wales chosen for ServiceNow's Her Tech Future program — a hands-on workshop on enterprise technology.",
-    photo: "/items/milestones/servicenow.png",
-    accent: "#2f6fdb",
-  },
-  {
-    tag: "ORGANISATION",
-    title: "Two newspaper features",
-    body: "Featured in two publications, SBS Filipino and The Philippine Times, recognised as a multi-awarded young founder in New South Wales.",
-    photo: "/items/milestones/hiraya.png",
-    accent: "#c65a86",
-  },
-  {
-    tag: "FUNDRAISING",
-    title: "Two successful fundraisers",
-    body: "Organised and led two charity fundraisers, raising over $570 AUD (₱25,448.39) in total to support typhoon-affected families in my hometown of Pampanga, Philippines.",
-    photo: "/items/milestones/fundraiser.png",
-    accent: "#4a9b6e",
-  },
-]
-
+function MilestoneProofLinks({ milestone }) {
+  return (
+    <span className="milestone-proofs" role="group" aria-label="Supporting links">
+      <span className="milestone-proofs-label">supporting links</span>
+      <span className="milestone-proof-buttons">
+        {milestone.links?.map((link) => {
+          const ready = Boolean(link.href?.trim())
+          const Link = ready ? "a" : "button"
+          return (
+            <Link
+              key={link.label}
+              className="milestone-proof-link"
+              {...(ready ? { href: link.href, target: "_blank", rel: "noopener noreferrer" } : { type: "button", disabled: true, title: "Link coming soon" })}
+            >
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+                <path d="M5 2.5h6l4 4v11H5z" strokeLinejoin="round" />
+                <path d="M11 2.5v4h4M7.5 10h5M7.5 13h4" strokeLinecap="round" />
+              </svg>
+              <span className="milestone-proof-link-copy">
+                <span>{link.label}</span>
+                {!ready && <span className="milestone-proof-pending">coming soon</span>}
+              </span>
+              <span className="milestone-proof-arrow" aria-hidden="true">↗</span>
+              {ready && <span className="sr-only"> (opens in a new tab)</span>}
+            </Link>
+          )
+        })}
+      </span>
+    </span>
+  )
+}
 
 function FolderFace({ milestone, index, expanded = false, opening = false }) {
   return (
@@ -81,31 +54,47 @@ function FolderFace({ milestone, index, expanded = false, opening = false }) {
             {milestone.title}
           </span>
           <span className="milestone-folder-body">{milestone.body}</span>
-          <span className="milestone-folder-footnote">
-            <span>FILE {String(index + 1).padStart(2, "0")}</span>
-            {!expanded && <span aria-hidden="true">open ↗</span>}
-          </span>
+          {expanded ? <MilestoneProofLinks milestone={milestone} /> : (
+            <span className="milestone-folder-footnote">
+              <span>FILE {String(index + 1).padStart(2, "0")}</span>
+              <span aria-hidden="true">open ↗</span>
+            </span>
+          )}
         </span>
       </span>
     </span>
   )
 }
 
-function MilestoneCloseup({ index, onClosed, reduceMotion }) {
+function MilestoneCloseup({ index, origin, onClosed, reduceMotion }) {
   const dialogRef = useRef(null)
+  const closeupRef = useRef(null)
+  const returnToRef = useRef({ x: 0, y: 12, scale: 0.975 })
+  const controls = useAnimationControls()
   const [visible, setVisible] = useState(true)
   const milestone = milestones[index]
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = "hidden"
     dialog.showModal()
+    const target = closeupRef.current.getBoundingClientRect()
+    returnToRef.current = getFolderOriginTransform(origin, target)
+    if (reduceMotion) controls.set({ x: 0, y: 0, scale: 1, opacity: 1 })
+    else {
+      controls.set({ ...returnToRef.current, opacity: 0 })
+      controls.start({
+        x: 0, y: 0, scale: 1, opacity: 1,
+        transition: { type: "spring", stiffness: 210, damping: 30, mass: 0.85, opacity: { duration: 0.2 } },
+      })
+    }
     return () => {
+      controls.stop()
       dialog.close()
       document.body.style.overflow = previousOverflow
     }
-  }, [])
+  }, [controls, origin, reduceMotion])
 
   const close = () => setVisible(false)
 
@@ -128,11 +117,15 @@ function MilestoneCloseup({ index, onClosed, reduceMotion }) {
             onClick={(event) => { if (event.target === event.currentTarget) close() }}
           >
             <motion.div
+              ref={closeupRef}
               className="milestone-closeup"
-              initial={reduceMotion ? false : { y: 24, scale: 0.96, rotate: -0.75 }}
-              animate={{ y: 0, scale: 1, rotate: 0 }}
-              exit={reduceMotion ? { opacity: 0 } : { y: 12, scale: 0.975, opacity: 0 }}
-              transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 190, damping: 28, mass: 0.9, opacity: { duration: 0.25 } }}
+              initial={{ opacity: 0 }}
+              animate={controls}
+              exit="closed"
+              variants={{ closed: () => reduceMotion ? { opacity: 0, transition: { duration: 0 } } : {
+                ...returnToRef.current, opacity: 0,
+                transition: { duration: 0.32, ease: [0.4, 0, 0.2, 1] },
+              } }}
             >
               <div className="milestone-closeup-toolbar">
                 <span>THE MILESTONE FILES / {String(index + 1).padStart(2, "0")}</span>
@@ -156,6 +149,7 @@ export default function Journey() {
   const groupRef = useRef(null)
   const groupWidthRef = useRef(0)
   const sourceRef = useRef(null)
+  const originRef = useRef(null)
   const openingRef = useRef(null)
   const interactionRef = useRef({ keyboardFocus: false, down: false, until: 0, inView: false })
   const dragRef = useRef({ startX: 0, scrollLeft: 0, moved: false })
@@ -240,6 +234,7 @@ export default function Journey() {
   const selectFolder = (index, event) => {
     commitDrift()
     sourceRef.current = event.currentTarget
+    originRef.current = event.currentTarget.getBoundingClientRect()
     if (reduceMotion) setSelected(index)
     else {
       openingRef.current = index
@@ -250,6 +245,7 @@ export default function Journey() {
   const finishOpening = (index) => {
     if (openingRef.current !== index) return
     openingRef.current = null
+    originRef.current = sourceRef.current?.getBoundingClientRect()
     setSelected(index)
     setOpening(null)
   }
@@ -291,13 +287,12 @@ export default function Journey() {
 
   return (
     <section id="journey" data-scroll-section data-section-color="#F6CFDA" className="milestone-section overflow-hidden font-google">
-      <div className="mx-auto max-w-[84rem] px-6 sm:px-8">
+      <div className="mx-auto w-full max-w-[84rem] px-6 sm:px-8">
         <Reveal className="milestone-heading text-center">
-          <span className="milestone-eyebrow">a few things worth keeping</span>
           <h2 className="font-display font-semibold text-[clamp(2.25rem,5vw,4rem)] leading-[0.95] text-[#141313]">
             milestones earned<br />along the way
           </h2>
-          <p className="milestone-intro">Little folders, big moments. Open one for the full story.</p>
+          <p className="milestone-intro">small achievements in life. open a folder for the full story  .ᶻ 𝗓 𐰁 .ᐟ</p>
         </Reveal>
       </div>
 
@@ -356,9 +351,8 @@ export default function Journey() {
         </div>
       </div>
 
-      <p className="milestone-hint mx-auto max-w-[84rem] px-6 sm:px-8">swipe through · click a folder to open</p>
       {selected !== null && (
-        <MilestoneCloseup index={selected} reduceMotion={reduceMotion} onClosed={() => {
+        <MilestoneCloseup index={selected} origin={originRef.current} reduceMotion={reduceMotion} onClosed={() => {
           setSelected(null)
           noteActivity()
           sourceRef.current?.focus({ preventScroll: true })
