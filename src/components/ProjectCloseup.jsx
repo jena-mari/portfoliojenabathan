@@ -18,16 +18,17 @@ export default function ProjectCloseup({ project, origin, trigger, onClosed }) {
     document.body.style.overflow = "hidden"
     dialog.showModal()
 
-    controls.set({ x: 0, y: 0, scale: 1, opacity: 0 })
+    controls.set({ x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 0 })
     const target = cardRef.current.getBoundingClientRect()
     returnToRef.current = {
       x: origin.left + origin.width / 2 - (target.left + target.width / 2),
       y: origin.top + origin.height / 2 - (target.top + target.height / 2),
-      scale: origin.width / target.width,
+      scaleX: origin.width / target.width,
+      scaleY: origin.height / target.height,
     }
-    controls.set(reduceMotion ? { x: 0, y: 0, scale: 1, opacity: 1 } : { ...returnToRef.current, opacity: 0 })
+    controls.set(reduceMotion ? { x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1 } : { ...returnToRef.current, opacity: 0 })
     controls.start({
-      x: 0, y: 0, scale: 1, opacity: 1,
+      x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1,
       transition: reduceMotion ? { duration: 0 } : {
         type: "spring", stiffness: 230, damping: 28,
         opacity: { duration: 0.16 },
@@ -42,7 +43,13 @@ export default function ProjectCloseup({ project, origin, trigger, onClosed }) {
     }
   }, [controls, origin, reduceMotion, trigger])
 
-  const close = () => setVisible(false)
+  const close = () => {
+    dialogRef.current?.querySelector("video")?.pause()
+    setVisible(false)
+  }
+  const flip = () => {
+    setFlipped((value) => !value)
+  }
 
   return createPortal(
     <dialog
@@ -79,10 +86,15 @@ export default function ProjectCloseup({ project, origin, trigger, onClosed }) {
                 <h2 id="project-closeup-title" className="font-display text-xl">{project.title}</h2>
                 <button type="button" onClick={close} autoFocus aria-label="Close project">close ×</button>
               </div>
-              <Postcard project={project} expanded flipped={flipped} onFlip={() => setFlipped((value) => !value)} />
+              <Postcard
+                project={project}
+                expanded
+                flipped={flipped}
+                onFlip={flip}
+              />
               <div className="project-closeup-footer">
-                <p id="project-closeup-hint">{flipped ? "The story, and where to find it." : "A closer look. Flip for the story and links."}</p>
-                <button type="button" onClick={() => setFlipped((value) => !value)} aria-pressed={flipped}>
+                <p id="project-closeup-hint">{flipped ? `Scroll to read the story.${project.links.length ? " Follow a stamp to explore." : ""}` : project.demo ? "Play the demo, or flip for the story and links." : "A closer look. Flip for the story and links."}</p>
+                <button type="button" onClick={flip} aria-pressed={flipped}>
                   {flipped ? "show front ↶" : "flip postcard ↻"}
                 </button>
               </div>

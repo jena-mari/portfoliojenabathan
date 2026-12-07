@@ -18,7 +18,7 @@ export const trinkets = [
     alt: "fujifilm finepix f550exr",
     note: "my secondhand fujifilm camera! i bought this in akihabara, and i can literally never go anywhere without it! my favourite item at the moment.",
     rot: 7,
-    nearProject: "Sarge",
+    nearProject: "The Ward",
     left: "78%",
     top: "-8rem",
     foreground: true,

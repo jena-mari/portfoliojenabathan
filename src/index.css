@@ -164,6 +164,8 @@ body {
   position: relative;
   width: 100%;
   height: 100%;
+}
+.pc-scene-expanded .pc-inner {
   transform-style: preserve-3d;
   will-change: transform;
 }
@@ -382,30 +384,324 @@ body {
   pointer-events: none;
   z-index: 2;
 }
-.project-scatter .pc-face {
-  padding: 1rem;
+.pc-scene-preview {
+  position: relative;
+  width: 100%;
+  max-width: 35rem;
+  aspect-ratio: 7 / 5;
+  margin-inline: auto;
+}
+.project-front,
+.project-back {
+  border-radius: 0.25rem;
+  padding: clamp(1rem, 2.4vw, 2.5rem);
+}
+.project-front {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--color-cream-card);
+}
+.project-scatter .project-front {
+  padding: 1.125rem;
+}
+.project-front-image {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(114, 107, 88, 0.35);
+  background: var(--color-paper);
+}
+.project-front-image img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+}
+.project-demo-video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: var(--color-paper);
+  cursor: auto;
+}
+.project-card-caption,
+.project-front-role {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .project-card-caption {
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
-  margin-top: 0.75rem;
+  margin-top: 0.875rem;
 }
 .project-card-caption h3 {
-  font-size: 1.2rem;
+  font-size: 1.3rem;
+  font-weight: 600;
   line-height: 1.1;
 }
 .project-card-caption > span {
   font-size: 0.75rem;
+  color: var(--color-ink-soft);
+}
+.project-front-role {
+  margin-top: 0.5rem;
+  color: #a14e63;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+.project-back {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  background-color: #fffaf0;
+  background-image: linear-gradient(125deg, rgba(255,255,255,0.8), transparent 55%);
   text-align: left;
+  cursor: auto;
+}
+.project-back-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-shrink: 0;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-paper-line);
+}
+.project-back-kicker,
+.project-postage-label {
+  color: var(--color-ink-soft);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.project-back-heading h3 {
+  margin-top: 0.375rem;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  line-height: 1.1;
+}
+.project-postmark {
+  display: grid;
+  flex-shrink: 0;
+  width: 4.5rem;
+  height: 4.5rem;
+  place-items: center;
+  border: 1px solid #b9a78b;
+  border-radius: 50%;
+  outline: 1px solid #b9a78b;
+  outline-offset: -0.35rem;
+  color: #8b785c;
+  font-size: 0.55rem;
+  line-height: 1.4;
+  text-align: center;
+  letter-spacing: 0.05em;
+  transform: rotate(-12deg);
+}
+.project-back-layout {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.project-back-layout.has-postage {
+  grid-template-columns: minmax(0, 1fr) 10rem;
+  gap: 2rem;
 }
 .project-card-description {
   min-height: 0;
+  min-width: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  font-size: 0.875rem;
-  line-height: 1.4;
   scrollbar-width: thin;
+  scrollbar-color: #b8a783 transparent;
+  scrollbar-gutter: stable;
+  padding: 0.25rem 1rem 1rem 0.25rem;
+  font-size: 1.125rem;
+  line-height: 1.7;
+  color: #514a3e;
+  overflow-wrap: anywhere;
+  touch-action: pan-y;
+}
+.project-role-details {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-paper-line);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.project-role-details > div {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.project-role-details dt {
+  color: var(--color-ink-soft);
+}
+.project-role-details dd {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.project-card-description h4 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+.project-contributions {
+  display: grid;
+  gap: 0.875rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.project-contributions li {
+  padding-left: 0.25rem;
+}
+.project-contributions li::marker {
+  color: #8d9963;
+}
+.project-technologies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.project-technologies li {
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--color-paper-line);
+  border-radius: 0.25rem;
+  background: rgba(237, 224, 196, 0.3);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.project-tools,
+.project-status {
+  margin-top: 1.25rem;
+  font-size: 0.95rem;
+}
+.project-postage {
+  min-width: 0;
+  overflow-y: auto;
+  padding: 0.25rem 0.5rem 0.75rem 1.5rem;
+  border-left: 1px solid var(--color-paper-line);
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.project-postage-label {
+  display: block;
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+.project-stamps {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem 0.375rem 0.5rem;
+}
+.project-stamp {
+  --stamp-paper: #e2e8cf;
+  --stamp-ink: #435337;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 0.375rem;
+  width: 7.25rem;
+  min-height: 9rem;
+  padding: 0.625rem;
+  border: 1px solid color-mix(in srgb, var(--stamp-ink) 35%, transparent);
+  color: var(--stamp-ink);
+  text-align: center;
+  text-decoration: none;
+  transform: rotate(3deg);
+  transition: transform 180ms var(--ease-postal), box-shadow 180ms ease;
+  isolation: isolate;
+}
+.project-stamp::before {
+  position: absolute;
+  content: "";
+  inset: -0.375rem;
+  z-index: -1;
+  background: var(--stamp-paper);
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - 0.75rem) calc(100% - 0.75rem) no-repeat,
+    radial-gradient(circle, transparent 0.19rem, #000 0.21rem) -0.375rem -0.375rem / 0.75rem 0.75rem;
+}
+.project-stamp-code {
+  --stamp-paper: #dce6ef;
+  --stamp-ink: #36546b;
+  transform: rotate(-3deg);
+}
+.project-stamp:hover,
+.project-stamp:focus-visible {
+  transform: translateY(-0.25rem) rotate(0deg);
+  box-shadow: 0 0.75rem 1rem rgba(58,48,42,0.12);
+}
+.project-stamp-edition {
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+}
+.project-stamp-symbol {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.1;
+}
+.project-stamp-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.project-stamp-route {
+  margin-top: auto;
+  font-size: 0.55rem;
+}
+.project-cover {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  text-align: center;
+  color: #dfdfcd;
+  background:
+    linear-gradient(90deg, transparent 48%, rgba(190, 201, 167, 0.15) 49%, transparent 51%),
+    repeating-linear-gradient(0deg, transparent 0 2.5rem, rgba(190, 201, 167, 0.07) 2.5rem 2.6rem),
+    radial-gradient(ellipse at top, #536252, #1a2422 80%);
+}
+.project-cover-kicker,
+.project-cover-caption {
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+}
+.project-cover-title {
+  font-size: clamp(2rem, 5vw, 5rem);
+  line-height: 1;
 }
 .project-dialog {
   position: fixed;
@@ -435,7 +731,9 @@ body {
   backdrop-filter: blur(10px);
 }
 .project-closeup {
-  width: min(64rem, 100%, calc((100dvh - 13rem) * 1.4));
+  width: min(76rem, 100%);
+  min-width: 0;
+  max-width: 100%;
 }
 .project-closeup-toolbar,
 .project-closeup-footer {
@@ -468,16 +766,67 @@ body {
 .project-closeup-footer button:hover {
   background: rgba(247, 242, 232, 0.22);
 }
-.project-closeup .pc-scene {
-  max-width: none;
-  cursor: pointer;
+.pc-scene-expanded {
+  position: relative;
+  width: 100%;
+  height: clamp(30rem, calc(100dvh - 13rem), 54rem);
 }
-.project-closeup .project-card-description {
-  font-size: clamp(0.875rem, 1.8vw, 1.25rem);
-  line-height: 1.6;
+.pc-scene-expanded .project-front-image img {
+  object-fit: contain;
 }
-.project-closeup .pc-face-back a {
-  font-size: clamp(0.75rem, 1.4vw, 1rem);
+.pc-scene-expanded .project-card-caption h3 {
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+}
+.pc-scene-expanded .project-card-caption > span,
+.pc-scene-expanded .project-front-role {
+  font-size: 1rem;
+}
+@media (max-width: 40rem) {
+  .project-back {
+    gap: 1rem;
+    padding: 1.25rem;
+  }
+  .project-back-layout.has-postage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .project-postage {
+    grid-row: 1;
+    padding: 0.375rem 0.5rem 0.75rem;
+    border-left: 0;
+    border-bottom: 1px solid var(--color-paper-line);
+    overflow: visible;
+  }
+  .project-postage-label {
+    display: none;
+  }
+  .project-stamps {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 0;
+  }
+  .project-stamp {
+    width: clamp(4.75rem, 18vw, 6rem);
+    min-height: 5.5rem;
+    gap: 0.25rem;
+    padding: 0.375rem;
+  }
+  .project-stamp-symbol {
+    font-size: 1.25rem;
+  }
+  .project-stamp-label {
+    font-size: 0.75rem;
+  }
+  .project-stamp-edition,
+  .project-stamp-route {
+    display: none;
+  }
+  .project-card-description {
+    padding-right: 0.75rem;
+  }
 }
 @media (max-width: 30rem) {
   .project-closeup-footer {

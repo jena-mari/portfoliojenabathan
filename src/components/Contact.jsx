@@ -3,7 +3,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import Reveal from "./Reveal"
 
 const contacts = [
-  { label: "email", value: "jenamaribathan@gmail.com", href: "mailto:jenamaribathan@gmail.com", icon: "mail" },
+  { label: "email", value: "jenamaribathanforwork@gmail.com", href: "mailto:jenamaribathan@gmail.com", icon: "mail" },
   { label: "linkedin", value: "linkedin.com/in/jenabathan", href: "https://www.linkedin.com/in/jenabathan/", icon: "linkedin" },
 ]
 
@@ -62,7 +62,7 @@ export default function Contact() {
     field.setCustomValidity("")
     const subject = encodeURIComponent("Hello from your portfolio!")
     const body = encodeURIComponent(message)
-    window.location.href = `mailto:jenamaribathan@gmail.com?subject=${subject}&body=${body}`
+    window.location.href = `mailto:jenamaribathanforwork@gmail.com?subject=${subject}&body=${body}`
   }
 
   return (
