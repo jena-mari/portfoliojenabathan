@@ -1,12 +1,15 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react"
-import { motion, useMotionValue } from "framer-motion"
+import { motion, useMotionValue, useReducedMotion } from "framer-motion"
 
-function Postcard({ project, layout, scattered }) {
+function Postcard({ project, layout, scattered, onOpen, expanded = false, flipped: controlledFlipped, onFlip }) {
   const cardRef = useRef(null)
   const dragState = useRef({ dragging: false, moved: false, startX: 0, startY: 0, origX: 0, origY: 0 })
   const x = useMotionValue(0)
   const y = useMotionValue(0)
-  const [flipped, setFlipped] = useState(false)
+  const [internalFlipped, setFlipped] = useState(false)
+  const flipped = controlledFlipped ?? internalFlipped
+  const flip = () => onFlip ? onFlip() : setFlipped((value) => !value)
+  const reduceMotion = useReducedMotion()
   const [visible, setVisible] = useState(false)
   const [dragging, setDragging] = useState(false)
 
@@ -85,7 +88,8 @@ function Postcard({ project, layout, scattered }) {
       data-flipped={flipped}
       onClick={(e) => {
         if (isLinkTarget(e.target)) return
-        if (!scattered) setFlipped((f) => !f)
+        if (onOpen) onOpen(e)
+        else if (!scattered) flip()
       }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -93,22 +97,23 @@ function Postcard({ project, layout, scattered }) {
       onPointerCancel={onPointerUp}
       style={style}
       className={`pc-scene mx-auto aspect-[7/5] w-full max-w-[35rem] select-none transition-[opacity,filter] duration-700 ease-out ${
-        visible ? "opacity-100 blur-0" : "opacity-0 blur-sm"
+        visible || expanded ? "opacity-100 blur-0" : "opacity-0 blur-sm"
       }`}
     >
       <motion.div
         className="pc-inner"
         animate={{ rotateY: flipped ? 180 : 0 }}
-        transition={{ type: "spring", stiffness: 240, damping: 24 }}
+        transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 240, damping: 24 }}
       >
-        <div className="pc-face flex flex-col rounded-sm bg-cream-card p-3 text-ink shadow-postal-lg sm:p-6">
+        <div inert={flipped} className="pc-face flex flex-col rounded-sm bg-cream-card p-3 text-ink shadow-postal-lg sm:p-6">
           <div className="relative flex-1 overflow-hidden border-[0.09375rem] border-ink-soft">
             {project.image ? (
               <img
                 src={project.image}
                 alt={`${project.title} screenshot`}
-                loading="lazy"
+                loading={expanded ? "eager" : "lazy"}
                 decoding="async"
+                draggable={false}
                 className="w-full h-full object-cover"
               />
             ) : (
@@ -124,7 +129,7 @@ function Postcard({ project, layout, scattered }) {
           <span className="font-mono text-[0.6875rem] text-pink-deep mt-1.5">{project.role}</span>
         </div>
 
-        <div className="pc-face pc-face-back contact-back rounded-sm p-3 text-ink shadow-postal-lg sm:p-6">
+        <div inert={!flipped} className="pc-face pc-face-back contact-back rounded-sm p-3 text-ink shadow-postal-lg sm:p-6">
           <div className="flex h-full gap-0">
             <div
               className="project-card-description ruled-lines flex-[1.75] pr-2 font-sans text-ink-soft sm:pr-4"
@@ -160,6 +165,14 @@ function Postcard({ project, layout, scattered }) {
           </div>
         </div>
       </motion.div>
+      {onOpen && (
+        <button
+          type="button"
+          className="project-open-trigger"
+          aria-label={`Open ${project.title} project`}
+          aria-haspopup="dialog"
+        />
+      )}
     </motion.div>
   )
 }

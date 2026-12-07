@@ -3,6 +3,7 @@ import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import Reveal from "./Reveal"
 import Postcard from "./Postcard"
+import ProjectCloseup from "./ProjectCloseup"
 import useLenis from "../hooks/useLenis"
 import useDeskDrag from "../hooks/useDeskDrag"
 import { projects } from "../data/projects"
@@ -57,14 +58,14 @@ const ProjectTrinket = memo(function ProjectTrinket({ trinket }) {
   )
 })
 
-function GridPostcard({ project, index }) {
+function GridPostcard({ project, index, onOpen }) {
   const tiltRef = useRef(null)
   const drag = useDeskDrag()
   const [x, y, rotation] = scatterPattern[index % scatterPattern.length]
 
   useEffect(() => {
     const el = tiltRef.current
-    if (!el || window.matchMedia("(pointer: coarse)").matches) return
+    if (!el || window.matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches) return
     const setRotY = gsap.quickTo(el, "rotationY", { duration: 0.5, ease: "power3.out" })
     const setRotX = gsap.quickTo(el, "rotationX", { duration: 0.5, ease: "power3.out" })
     const onMove = (event) => {
@@ -87,14 +88,20 @@ function GridPostcard({ project, index }) {
   return (
     <div
       className={`project-card min-w-0 relative ${drag.dragging ? "is-dragging" : ""}`}
-      style={{ "--scatter-x": `${x}rem`, "--scatter-y": `${y}rem`, "--scatter-rot": `${rotation}deg`, zIndex: drag.layer ?? undefined }}
+      style={{ "--scatter-x": `${x}rem`, "--scatter-y": `${y}rem`, "--scatter-rot": `${rotation}deg`, "--desk-layer": drag.layer ?? 2 }}
       {...drag.handlers}
     >
       <div ref={drag.ref} className="project-drag-offset">
         <div className="project-card-placement">
           <div data-reveal>
             <div ref={tiltRef} className="relative [transform-style:preserve-3d] cursor-grab active:cursor-grabbing">
-              <Postcard project={project} />
+              <div className="project-card-hover">
+                <Postcard project={project} onOpen={(event) => onOpen({
+                  project,
+                  origin: event.currentTarget.getBoundingClientRect(),
+                  trigger: event.currentTarget.querySelector(".project-open-trigger"),
+                })} />
+              </div>
               {project.favourite && (
                 <>
                   <span className="sr-only">One of my favourite projects</span>
@@ -112,6 +119,7 @@ function GridPostcard({ project, index }) {
 export default function Projects() {
   useLenis()
   const sectionRef = useRef(null)
+  const [selectedProject, setSelectedProject] = useState(null)
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -138,22 +146,23 @@ export default function Projects() {
               A selection of things I've built (and helped build).
             </h2>
             <p className="mt-3 text-[#E4E9D3] text-[0.96875rem] max-w-2xl">
-              These are real postcards. Drag one out of place, hover for a little tilt, click to flip it over — the
-              address side has the actual links. Keep an eye out for the trinkets scattered around too... drag them
+              These are real postcards. Drag one out of place, hover for a closer look, or click to pop it open.
+              Flip it over for the story and links. Keep an eye out for the trinkets scattered around too... drag them
               if you're curious 𐔌՞ ܸ.ˬ.ܸ՞𐦯
             </p>
           </Reveal>
 
           <p className="inline-flex items-center gap-2 rounded-full border border-paper/25 px-4 py-1.5 mt-6 font-mono text-[0.71875rem] text-[#E4E9D3]">
-            ↳ drag a card around · click to flip
+            ↳ drag a card around · hover to enlarge · click to open
           </p>
         </div>
 
         <div className="project-scatter">
-          {projects.map((project, index) => <GridPostcard key={project.title} project={project} index={index} />)}
+          {projects.map((project, index) => <GridPostcard key={project.title} project={project} index={index} onOpen={setSelectedProject} />)}
           {trinkets.map((trinket) => <ProjectTrinket key={trinket.id} trinket={trinket} />)}
         </div>
       </div>
+      {selectedProject && <ProjectCloseup {...selectedProject} onClosed={() => setSelectedProject(null)} />}
     </section>
   )
 }

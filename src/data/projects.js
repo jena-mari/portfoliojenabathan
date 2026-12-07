@@ -2,6 +2,15 @@
 // Set favourite: true to add a star to a project postcard.
 export const projects = [
   {
+    title: "Unwoven",
+    tag: "Product Design · 3D · Prototyping",
+    role: "product designer & developer",
+    image: "/items/unwoven.png",
+    message:
+      "A reflective space that turns written emotions into 3D knitted ornaments shaped by how you feel. Built with Team Guacamole for the Sydney Figma Makeathon 2026, where I worked on product design and development, including a 3D walkthrough of a snowy forest that serves as the community board.",
+    links: [],
+  },
+  {
     title: "Courseo",
     favourite: true,
     tag: "JavaScript · TypeScript · Python · LLMs",

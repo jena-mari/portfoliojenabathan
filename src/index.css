@@ -306,7 +306,7 @@ body {
   isolation: isolate;
 }
 .project-card {
-  z-index: 2;
+  z-index: var(--desk-layer, 2);
 }
 .project-drag-offset {
   transform: translate3d(var(--desk-x, 0px), var(--desk-y, 0px), 0);
@@ -316,9 +316,32 @@ body {
   perspective: 1200px;
 }
 .project-card:hover,
-.project-card:focus-within,
-.project-card:has([data-flipped="true"]) {
-  z-index: 6;
+.project-card:focus-within {
+  z-index: max(46, var(--desk-layer, 2));
+}
+.project-card-hover {
+  transition: transform 280ms var(--ease-postal), filter 280ms ease;
+}
+.project-card:focus-within .project-card-hover {
+  transform: translateY(-0.5rem) scale(1.08);
+  filter: drop-shadow(0 1rem 1.25rem rgba(35, 38, 24, 0.2));
+}
+@media (hover: hover) and (pointer: fine) {
+  .project-card:hover .project-card-hover {
+    transform: translateY(-0.5rem) scale(1.08);
+    filter: drop-shadow(0 1rem 1.25rem rgba(35, 38, 24, 0.2));
+  }
+}
+.project-open-trigger {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  border: 0;
+  border-radius: 0.125rem;
+  background: transparent;
+  cursor: zoom-in;
+  touch-action: pan-y;
 }
 .project-card.is-dragging {
   cursor: grabbing;
@@ -383,6 +406,90 @@ body {
   font-size: 0.875rem;
   line-height: 1.4;
   scrollbar-width: thin;
+}
+.project-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: transparent;
+  color: var(--color-paper);
+}
+.project-dialog::backdrop {
+  background: transparent;
+}
+.project-closeup-stage {
+  display: grid;
+  min-height: 100%;
+  place-items: center;
+  padding: 2rem 1.5rem;
+  background: rgba(30, 36, 29, 0.62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.project-closeup {
+  width: min(64rem, 100%, calc((100dvh - 13rem) * 1.4));
+}
+.project-closeup-toolbar,
+.project-closeup-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.project-closeup-toolbar {
+  margin-bottom: 1rem;
+}
+.project-closeup-footer {
+  margin-top: 1.25rem;
+  font-size: 0.875rem;
+}
+.project-closeup button {
+  cursor: pointer;
+}
+.project-closeup-toolbar button,
+.project-closeup-footer button {
+  flex-shrink: 0;
+  border: 1px solid rgba(247, 242, 232, 0.5);
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+  background: rgba(247, 242, 232, 0.08);
+  font-size: 0.875rem;
+  transition: background 160ms ease;
+}
+.project-closeup-toolbar button:hover,
+.project-closeup-footer button:hover {
+  background: rgba(247, 242, 232, 0.22);
+}
+.project-closeup .pc-scene {
+  max-width: none;
+  cursor: pointer;
+}
+.project-closeup .project-card-description {
+  font-size: clamp(0.875rem, 1.8vw, 1.25rem);
+  line-height: 1.6;
+}
+.project-closeup .pc-face-back a {
+  font-size: clamp(0.75rem, 1.4vw, 1rem);
+}
+@media (max-width: 30rem) {
+  .project-closeup-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-card:hover .project-card-hover,
+  .project-card:focus-within .project-card-hover {
+    transform: none;
+  }
 }
 @media (min-width: 40rem) {
   .project-scatter {
