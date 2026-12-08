@@ -414,7 +414,7 @@ body {
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid rgba(114, 107, 88, 0.35);
+  border: 0;
   background: var(--color-paper);
 }
 .project-front-image img {
@@ -770,6 +770,13 @@ body {
   position: relative;
   width: 100%;
   height: clamp(30rem, calc(100dvh - 13rem), 54rem);
+}
+.pc-scene-expanded .project-front-image {
+  width: 92%;
+  height: 82%;
+  align-self: end;
+  justify-self: center;
+  margin-bottom: 0.75rem;
 }
 .pc-scene-expanded .project-front-image img {
   object-fit: contain;

@@ -175,7 +175,8 @@ export const projects = [
       "Visual Scripting"
     ],
     links: [
-      { label: "repository", href: "https://github.com/tahmidabrar06/The-Ward" }
+      { label: "repository", href: "https://github.com/tahmidabrar06/The-Ward" },
+      { label: "game", href: "https://play.unity.com/en/games/33bdbc66-5f4c-4a87-85cd-5c143861e9cb/the-ward-official" }
     ]
   },
   {
